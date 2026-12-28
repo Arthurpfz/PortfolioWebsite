@@ -141,7 +141,7 @@
       scroll: gl.getUniformLocation(prog, 'uScroll'),
       theme: gl.getUniformLocation(prog, 'uTheme')
     };
-    gl.uniform1f(U.base, 0.15);
+    gl.uniform1f(U.base, 0.24); // desert strength; above this, --color-muted text drops under 4.5:1
 
     var tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);

@@ -20,6 +20,16 @@ export const builds: Build[] = [
     ],
   },
   {
+    name: 'Croissant Snow',
+    tagline: "My ski GPS. I tap a lift and it traces the pistes and lifts to get there from where I'm standing. Portes du Soleil and Les 3 Vallées, no signal needed.",
+    stack: 'JavaScript · Leaflet · OpenStreetMap · Python · Service worker',
+    status: 'in use',
+    links: [
+      { label: 'Article', href: '/archive/croissant-snow/' },
+      { label: 'Live', href: 'https://croissant-snow.netlify.app', external: true },
+    ],
+  },
+  {
     name: 'Croissant tri-coach',
     tagline: "My triathlon coach, on Telegram. It grades every workout against my fitness and plans next week every Sunday. Data lives in tricoach-db, a ~250-line SQLite API I wrote to replace Airtable.",
     stack: 'n8n · Claude · Intervals.icu API · Telegram · SQLite · Docker',

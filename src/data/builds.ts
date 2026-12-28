@@ -1,5 +1,5 @@
 // Shared by /builds and the Pile theme (ThemePile.astro).
-// Same order as the feed: newest first (a feed card's `updated` date counts, else its `date`).
+// Same order as the feed: by start date, newest first.
 export type Build = {
   name: string;
   tagline: string;
@@ -17,16 +17,6 @@ export const builds: Build[] = [
     links: [
       { label: 'Article', href: '/archive/croissant-snow/' },
       { label: 'Live', href: 'https://croissant-snow.netlify.app', external: true },
-    ],
-  },
-  {
-    name: "Vault (Arthur's 2nd Brain)",
-    tagline: "My second brain. Plain markdown on a VPS, read in Obsidian on my Mac, synced by Syncthing. Bots capture, scheduled jobs keep it tidy, Claude answers questions over it. The architecture and schema are public.",
-    stack: 'Obsidian · Claude · Syncthing · Markdown',
-    status: 'in use',
-    links: [
-      { label: 'Article', href: '/archive/stop-typing-second-brain/' },
-      { label: 'GitHub', href: 'https://github.com/Arthurpfz/vault-system-template', external: true },
     ],
   },
   {
@@ -48,6 +38,28 @@ export const builds: Build[] = [
     links: [{ label: 'Article', href: '/archive/my-morning-podcast/' }],
   },
   {
+    name: 'Voice Notes',
+    tagline: 'Send a voice memo on Telegram. It gets transcribed, sorted into idea, todo or other, and saved to my vault, with an undo button. One n8n workflow.',
+    stack: 'n8n · Groq Whisper · Claude · Telegram',
+    status: 'in use',
+  },
+  {
+    name: 'Relay',
+    tagline: 'A webhook so Claude on my phone (or me, on a train) can restart a container, tail logs or redeploy on my VPS. Only allow-listed commands.',
+    stack: 'n8n · webhook · SSH · Telegram',
+    status: 'in use',
+  },
+  {
+    name: "Vault (Arthur's 2nd Brain)",
+    tagline: "My second brain. Plain markdown on a VPS, read in Obsidian on my Mac, synced by Syncthing. Bots capture, scheduled jobs keep it tidy, Claude answers questions over it. The architecture and schema are public.",
+    stack: 'Obsidian · Claude · Syncthing · Markdown',
+    status: 'in use',
+    links: [
+      { label: 'Article', href: '/archive/stop-typing-second-brain/' },
+      { label: 'GitHub', href: 'https://github.com/Arthurpfz/vault-system-template', external: true },
+    ],
+  },
+  {
     name: 'Croissant Bird (Telegram capture bots)',
     tagline: 'Two Telegram bots. One turns links (tweets, articles, YouTube) into markdown notes in my vault, the other transcribes voice memos and files them.',
     stack: 'n8n · LLM · Telegram · Markdown',
@@ -63,17 +75,5 @@ export const builds: Build[] = [
       { label: 'GitHub', href: 'https://github.com/Arthurpfz/tri-coach', external: true },
       { label: 'tricoach-db', href: 'https://github.com/Arthurpfz/tricoach-db', external: true },
     ],
-  },
-  {
-    name: 'Voice Notes',
-    tagline: 'Send a voice memo on Telegram. It gets transcribed, sorted into idea, todo or other, and saved to my vault, with an undo button. One n8n workflow.',
-    stack: 'n8n · Groq Whisper · Claude · Telegram',
-    status: 'in use',
-  },
-  {
-    name: 'Relay',
-    tagline: 'A webhook so Claude on my phone (or me, on a train) can restart a container, tail logs or redeploy on my VPS. Only allow-listed commands.',
-    stack: 'n8n · webhook · SSH · Telegram',
-    status: 'in use',
   },
 ];

@@ -179,12 +179,12 @@
     function readScroll() {
       scrollTarget = Math.min(1, window.scrollY / (window.innerHeight * 3));
     }
-    // background mode follows the theme set by the Click tab (0 = dunes, 1 = stars), cross-faded
+    // background mode follows the theme set by the Click tab (0 = dunes, 1 = stars)
     function themeMode() { return document.documentElement.dataset.theme === 'archer' ? 1 : 0; }
-    var theme = themeMode(), themeTarget = theme;
+    var theme = themeMode();
     new MutationObserver(function () {
-      themeTarget = themeMode();
-      if (reduceMotion) { theme = themeTarget; requestAnimationFrame(frame); } else wake();
+      theme = themeMode();
+      if (reduceMotion) requestAnimationFrame(frame); else wake();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     function wake() {
       lastActive = performance.now();
@@ -215,7 +215,6 @@
       mouse.y += (target.y - mouse.y) * ease;
       scroll += (scrollTarget - scroll) * ease;
       strength *= Math.pow(0.95, k);
-      theme += (themeTarget - theme) * (1 - Math.pow(0.93, k));
       gl.uniform2f(U.res, canvas.width, canvas.height);
       gl.uniform2f(U.img, imgW, imgH);
       gl.uniform2f(U.mouse, mouse.x, mouse.y);
@@ -231,7 +230,7 @@
       raf = idleTimer = 0;
       if (reduceMotion || document.hidden) return;
       // idle: only the grain moves, and it changes 14x/s, so don't redraw faster
-      if (strength < 0.005 && Math.abs(themeTarget - theme) < 0.002 && now - lastActive > 600) {
+      if (strength < 0.005 && now - lastActive > 600) {
         idleTimer = setTimeout(function () { idleTimer = 0; raf = requestAnimationFrame(frame); }, 1000 / 14);
       } else {
         raf = requestAnimationFrame(frame);
@@ -252,7 +251,6 @@
     height: 100%;
     z-index: -1;
     pointer-events: none;
-    transition: opacity 500ms ease;
   }
   /* Pile theme: the dunes step aside for plain paper */
   :global(html[data-theme="pile"]) #dune-bg { opacity: 0; }

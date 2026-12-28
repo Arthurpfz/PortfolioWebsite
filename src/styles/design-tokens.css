@@ -122,7 +122,6 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--color-page);
-  transition: background-color 500ms ease;
 }
 
 body {

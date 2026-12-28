@@ -45,14 +45,30 @@ function isActive(path: string) {
   // "Click" cycles the themes; '' is the default. Add a theme: name it here + a block in design-tokens.css.
   (function () {
     var THEMES = ['', 'archer', 'pile'];
-    document.getElementById('theme-click').addEventListener('click', function () {
-      var root = document.documentElement;
+    var root = document.documentElement;
+    function change() {
       var next = THEMES[(THEMES.indexOf(root.dataset.theme || '') + 1) % THEMES.length];
       if (next) root.dataset.theme = next; else delete root.dataset.theme;
       try { next ? localStorage.setItem('theme', next) : localStorage.removeItem('theme'); } catch (e) {}
+    }
+    document.getElementById('theme-click').addEventListener('click', function () {
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+      // the new theme spreads from this button in a growing circle
+      var b = this.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+      var r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      var circle = function (size) { return 'circle(' + size + 'px at ' + x + 'px ' + y + 'px)'; };
+      document.startViewTransition(change).ready.then(function () {
+        root.animate({ clipPath: [circle(0), circle(r)] }, { duration: 600, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' });
+      }, function () {}); // clicked again before it started: the next circle takes over
     });
   })();
 </script>
+
+<style is:global>
+  /* theme change: old page stays still underneath while the circle opens; clicks go through to the page */
+  ::view-transition { pointer-events: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+</style>
 
 <style>
   .nav-icon {

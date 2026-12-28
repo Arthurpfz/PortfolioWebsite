@@ -1,0 +1,76 @@
+---
+// Shown in place of the page when the next one is slow to arrive: lines of text that bounce one after the other.
+const lines = [40, 96, 100, 88, 62, 100, 92, 97, 45]; // widths in %, the first is the title
+---
+
+<div class="skeleton" aria-hidden="true">
+  {lines.map((width, i) => <span style={`width:${width}%;--i:${i}`}></span>)}
+</div>
+
+<script>
+  const WAIT = 300; // most pages arrive before this, and never show it
+  const GIVE_UP = 15000; // loading was stopped or failed: bring the page back
+  const root = document.documentElement;
+  const skeleton = document.querySelector<HTMLElement>('.skeleton')!;
+  let timer = 0;
+
+  function show() {
+    const nav = document.querySelector('.site-nav')!.getBoundingClientRect();
+    skeleton.style.top = Math.max(0, nav.bottom) + 40 + 'px';
+    root.classList.add('loading');
+    timer = window.setTimeout(hide, GIVE_UP);
+  }
+  function hide() {
+    clearTimeout(timer);
+    root.classList.remove('loading');
+  }
+
+  document.addEventListener('click', e => {
+    const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]');
+    // only plain clicks that open another page of the site (pages end with a slash, files don't)
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
+    if (a.origin !== location.origin || !a.pathname.endsWith('/') || a.pathname === location.pathname) return;
+    hide();
+    timer = window.setTimeout(show, WAIT);
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  addEventListener('pageshow', hide); // back button: the page may return as it was left
+</script>
+
+<style>
+  .skeleton {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 var(--space-xl);
+    pointer-events: none;
+  }
+  :global(html.loading) .skeleton { display: block; }
+  /* kept in place but unseen, so the page can come back exactly as it was */
+  :global(html.loading :is(main, .pile, .site-footer)) { opacity: 0; }
+  :global(html.loading :is(main, .pile, .site-footer) *) { pointer-events: none !important; }
+
+  .skeleton span {
+    display: block;
+    height: 12px;
+    margin-bottom: var(--space-md);
+    background: var(--color-tint-strong);
+    animation: bounce 1.3s calc(var(--i) * 80ms) infinite;
+  }
+  .skeleton span:first-child { height: 26px; }
+  .skeleton span:first-child, .skeleton span:nth-child(5) { margin-bottom: var(--space-xl); }
+
+  /* up slows down, falling speeds up, then one small bounce */
+  @keyframes bounce {
+    0% { transform: none; animation-timing-function: ease-out; }
+    20% { transform: translateY(-10px); animation-timing-function: ease-in; }
+    40% { transform: none; animation-timing-function: ease-out; }
+    50% { transform: translateY(-3px); animation-timing-function: ease-in; }
+    60%, 100% { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .skeleton span { animation: none; } }
+  @media (max-width: 768px) { .skeleton { padding: 0 var(--space-md); } }
+</style>

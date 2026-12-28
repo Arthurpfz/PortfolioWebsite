@@ -1,6 +1,6 @@
 ---
-// Pile theme: builds and book summaries drop in as pills and pile up above the footer (Matter.js physics).
-// Hidden, and nothing downloads, unless the theme is on. Mouse can pick pills up and throw them; a click still follows the link.
+// Pile theme: builds and book summaries fall down the whole page as pills and pile up on the footer line (Matter.js physics).
+// Hidden, and nothing downloads, unless the theme is on. Mouse can pick pills up and throw them anywhere on the page; a click still follows the link.
 import { getCollection } from 'astro:content';
 import { builds } from '../data/builds';
 
@@ -17,73 +17,113 @@ const pills = [
 
 <section id="pile" class="pile" aria-label="Builds and books">
   <p class="pile-title">Built &amp; read</p>
-  {pills.map(p => (
-    <a class="pill" data-kind={p.kind} href={p.href} draggable="false">{p.label}</a>
-  ))}
+  <div class="pile-layer">
+    {pills.map(p => (
+      <a class="pill" data-kind={p.kind} href={p.href} draggable="false">{p.label}</a>
+    ))}
+  </div>
 </section>
 
 <script>
+  type Matter = typeof import('matter-js');
+  type Body = import('matter-js').Body;
+  // x, y, a: where the pill was one step ago, to draw smoothly between two steps
+  type Pill = { el: HTMLElement; w: number; h: number; b: Body; x: number; y: number; a: number };
+
   const root = document.documentElement;
   const box = document.getElementById('pile')!;
-  const els = [...box.querySelectorAll<HTMLElement>('.pill')];
+  const layer = box.querySelector<HTMLElement>('.pile-layer')!;
+  const els = [...layer.querySelectorAll<HTMLElement>('.pill')];
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let M: typeof import('matter-js') | null = null;
+  const STEP = 1000 / 120;
+  const SPREAD = 1000; // pills fall within this width, so wide screens still get a heap
+  const EDGE = 8; // gap to the screen edges: a pill poking out would make the page scroll sideways
+
+  // Physics coordinates: x = 0 is the page centre, y = 0 the footer line (up is negative),
+  // so the pile stays on the footer when the page above it grows or shrinks.
+  let M: Matter | null = null;
   let engine: import('matter-js').Engine | null = null;
-  let bodies: import('matter-js').Body[] = [];
-  const STEP = 1000 / 60;
-  let raf = 0, last = 0, acc = 0, width = 0, inView = false, dropped = false;
+  let walls: Body[] = [], pills: Pill[] = [], queue: HTMLElement[] = [];
+  let raf = 0, last = 0, acc = 0, steps = 0, width = 0, seed = 0;
 
   const on = () => root.dataset.theme === 'pile';
+
+  // play area = page width; the section keeps enough room for the settled pile
+  function fit() {
+    width = root.clientWidth - 2 * EDGE;
+    layer.style.width = root.clientWidth + 'px';
+    const area = els.reduce((s, el) => s + el.offsetWidth * el.offsetHeight, 0);
+    box.style.height = Math.round(area / Math.min(width, SPREAD) * 1.5) + 110 + 'px';
+  }
+
+  function placeWalls() {
+    walls.forEach((w, i) => M!.Body.setPosition(w, { x: (i ? 1 : -1) * (width / 2 + 200), y: -49000 }));
+  }
 
   async function drop() {
     M ??= await import('matter-js');
     await document.fonts.ready;
+    if (engine || !on()) return; // already falling, or the theme changed while loading
+    fit();
     const { Engine, Bodies, Composite } = M;
-    width = box.clientWidth;
-    const sizes = els.map(el => [el.offsetWidth, el.offsetHeight]);
-    // tall enough for the pile to settle in, with room for the title above it
-    const area = sizes.reduce((s, [w, h]) => s + w * h, 0);
-    const height = Math.max(300, Math.round(area / width * 1.9) + 110);
-    box.style.height = height + 'px';
-
-    engine = Engine.create({ enableSleeping: true });
-    const wall = { isStatic: true };
-    Composite.add(engine.world, [
-      Bodies.rectangle(width / 2, height + 50, width + 400, 100, wall),
-      Bodies.rectangle(-50, 0, 100, height * 4, wall),
-      Bodies.rectangle(width + 50, 0, 100, height * 4, wall),
-    ]);
-    bodies = sizes.map(([w, h], i) => {
-      // spaced so no two start overlapping (overlaps make the solver fling them apart)
-      const b = Bodies.rectangle(w / 2 + Math.random() * (width - w), -h - i * 70, w, h, {
-        chamfer: { radius: h / 2 - 1 }, angle: (Math.random() - .5) * .3,
-        restitution: .25, friction: .5, frictionAir: .012,
-      });
-      M!.Body.setAngularVelocity(b, (Math.random() - .5) * .08);
-      return b;
-    });
-    Composite.add(engine.world, bodies);
-    dropped = true;
-    if (still.matches) { for (let i = 0; i < 900; i++) Engine.update(engine, STEP); render(); }
-    else wake();
+    engine = Engine.create({ enableSleeping: true, positionIterations: 10, velocityIterations: 8 });
+    engine.gravity.y = 1.4;
+    const solid = { isStatic: true, friction: .6 };
+    walls = [0, 1].map(() => Bodies.rectangle(0, 0, 400, 100000, solid));
+    placeWalls();
+    Composite.add(engine.world, [Bodies.rectangle(0, 200, 20000, 400, solid), ...walls]);
+    queue = [...els].sort(() => Math.random() - .5);
+    seed = Math.random();
+    steps = acc = 0;
+    settle();
   }
 
-  function render() {
-    bodies.forEach((b, i) => {
-      const el = els[i];
-      el.style.transform = `translate(${b.position.x - el.offsetWidth / 2}px, ${b.position.y - el.offsetHeight / 2}px) rotate(${b.angle}rad)`;
+  // one pill enters just above whatever is on screen (at the top of the page: above the page)
+  function release(el: HTMLElement) {
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const top = Math.min(-layer.getBoundingClientRect().bottom, -400);
+    // golden-ratio steps keep pills that follow each other apart
+    const x = ((seed + pills.length * .618) % 1 - .5) * Math.max(0, Math.min(width, SPREAD) - w);
+    const b = M!.Bodies.rectangle(x, top - h - w / 8, w, h, {
+      chamfer: { radius: h / 2 - 1 }, angle: (Math.random() - .5) * .5,
+      restitution: .3, friction: .5, frictionAir: .016, sleepThreshold: 90,
     });
+    M!.Body.setVelocity(b, { x: (Math.random() - .5) * 2, y: 6 });
+    M!.Body.setAngularVelocity(b, (Math.random() - .5) * .06);
+    M!.Composite.add(engine!.world, b);
+    pills.push({ el, w, h, b, x: b.position.x, y: b.position.y, a: b.angle });
+    el.style.visibility = 'visible';
   }
+
+  function step() {
+    if (queue.length && steps % 26 === 0) release(queue.pop()!);
+    steps++;
+    for (const p of pills) {
+      p.x = p.b.position.x; p.y = p.b.position.y; p.a = p.b.angle;
+      // slightly bottom-heavy, so most labels land the right way up
+      if (!p.b.isSleeping) p.b.torque = -Math.sin(p.a) * p.b.inertia * 1e-5;
+    }
+    M!.Engine.update(engine!, STEP);
+  }
+
+  function render(k: number) {
+    for (const { el, w, h, b, x, y, a } of pills) {
+      const mix = (from: number, to: number) => from + (to - from) * k;
+      el.style.transform = `translate(${mix(x, b.position.x) - w / 2}px, ${mix(y, b.position.y) + h / 2}px) rotate(${mix(a, b.angle)}rad)`;
+    }
+  }
+
+  const moving = () => queue.length > 0 || pills.some(p => !p.b.isSleeping);
 
   function frame(now: number) {
     raf = 0;
-    if (!engine || !on() || !inView || document.hidden) return;
-    // fixed 60Hz steps keep the physics the same on 120Hz screens
-    acc += Math.min(now - last, 100);
+    if (!engine || document.hidden) return;
+    acc += Math.max(0, Math.min(now - last, 100));
     last = now;
-    for (; acc >= STEP; acc -= STEP) M!.Engine.update(engine, STEP);
-    render();
-    if (grab || bodies.some(b => !b.isSleeping)) raf = requestAnimationFrame(frame);
+    if (grab) grab.pointA = pointer();
+    for (; acc >= STEP; acc -= STEP) step();
+    render(acc / STEP);
+    if (grab || moving()) raf = requestAnimationFrame(frame);
   }
 
   function wake() {
@@ -92,60 +132,97 @@ const pills = [
     raf = requestAnimationFrame(frame);
   }
 
-  function reset() {
-    if (engine) M!.Engine.clear(engine);
-    engine = null; bodies = []; dropped = false;
-    els.forEach(el => (el.style.transform = ''));
-    if (on() && inView) drop();
+  // animate until the pile is at rest; with reduced motion, jump straight to the end
+  function settle() {
+    if (!still.matches) return wake();
+    for (let i = 0; i < 4000 && moving(); i++) step();
+    render(1);
   }
 
+  function clear() {
+    if (engine) M!.Engine.clear(engine);
+    engine = grab = null;
+    pills = []; queue = [];
+    els.forEach(el => el.removeAttribute('style'));
+  }
+
+  const stir = () => pills.forEach(p => M!.Sleeping.set(p.b, false));
+
   // mouse: pick a pill up and throw it; a drag doesn't count as a click
-  let grab: import('matter-js').Constraint | null = null, moved = 0;
-  const at = (e: PointerEvent) => { const r = box.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  box.addEventListener('pointerdown', e => {
-    const i = els.indexOf(e.target as HTMLElement);
-    if (e.pointerType !== 'mouse' || e.button || i < 0 || !engine) return;
-    const p = at(e), b = bodies[i];
-    M!.Sleeping.set(b, false);
-    grab = M!.Constraint.create({ pointA: p, bodyB: b, pointB: { x: p.x - b.position.x, y: p.y - b.position.y }, stiffness: .2, damping: .1 });
-    M!.Composite.add(engine.world, grab);
+  let grab: import('matter-js').Constraint | null = null, moved = 0, mouseX = 0, mouseY = 0;
+  // read every frame, so a held pill also follows when the page scrolls
+  const pointer = () => {
+    const r = layer.getBoundingClientRect(), side = width / 2;
+    return { x: Math.max(-side, Math.min(side, mouseX - r.left - r.width / 2)), y: Math.min(mouseY - r.bottom, -8) };
+  };
+  layer.addEventListener('pointerdown', e => {
     moved = 0;
+    const p = pills.find(p => p.el === e.target);
+    if (e.pointerType !== 'mouse' || e.button || !p || still.matches) return;
+    mouseX = e.clientX; mouseY = e.clientY;
+    const at = pointer();
+    stir();
+    grab = M!.Constraint.create({ pointA: at, bodyB: p.b, pointB: { x: at.x - p.b.position.x, y: at.y - p.b.position.y }, stiffness: .2, damping: .1 });
+    M!.Composite.add(engine!.world, grab);
     wake();
   });
   // listened on window, not pointer capture: capture would retarget the click away from the link
   addEventListener('pointermove', e => {
     if (!grab) return;
-    const p = at(e);
-    moved += Math.hypot(p.x - grab.pointA.x, p.y - grab.pointA.y);
-    grab.pointA = p;
+    moved += Math.hypot(e.clientX - mouseX, e.clientY - mouseY);
+    mouseX = e.clientX; mouseY = e.clientY;
   });
-  const release = () => { if (grab && engine) M!.Composite.remove(engine.world, grab); grab = null; };
-  addEventListener('pointerup', release);
-  addEventListener('pointercancel', release);
-  box.addEventListener('click', e => { if (moved > 5) { e.preventDefault(); moved = 0; } });
+  const letGo = () => {
+    if (!grab || !engine) return;
+    const b = grab.bodyB!;
+    M!.Composite.remove(engine.world, grab);
+    grab = null;
+    if (b.speed > 40) M!.Body.setSpeed(b, 40); // faster could shoot through the pile
+  };
+  addEventListener('pointerup', letGo);
+  addEventListener('pointercancel', letGo);
+  layer.addEventListener('click', e => { if (moved > 5 && e.detail) e.preventDefault(); });
 
-  new IntersectionObserver(([e]) => {
-    inView = e.isIntersecting;
-    if (inView && on()) dropped ? wake() : drop();
-  }, { threshold: .2 }).observe(box);
-  // every switch to the theme drops the pile again
-  new MutationObserver(() => { if (!on()) reset(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  // First time (theme switched on, or just arrived on the site): fall down the whole page.
+  // On the next pages the pills wait until the end of the page is on screen.
+  if (on()) {
+    fit();
+    if (!document.referrer.startsWith(location.origin + '/')) drop();
+  }
+  new MutationObserver(() => {
+    clear();
+    if (on()) { fit(); drop(); }
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  new IntersectionObserver(([e]) => { if (e.isIntersecting && on() && !engine) drop(); }, { threshold: .2 }).observe(box);
   document.addEventListener('visibilitychange', wake);
-  addEventListener('resize', () => { if (dropped && box.clientWidth !== width) reset(); });
+  addEventListener('resize', () => {
+    if (!on() || root.clientWidth - 2 * EDGE === width) return;
+    fit();
+    if (!engine) return;
+    // pills change size on phones: start over. Otherwise the edges push the pile together.
+    if (pills.some(p => p.el.offsetWidth !== p.w)) { clear(); drop(); return; }
+    placeWalls();
+    for (const { b, w } of pills) {
+      const side = Math.max(0, (width - w) / 2);
+      if (Math.abs(b.position.x) > side) M!.Body.setPosition(b, { x: Math.sign(b.position.x) * side, y: b.position.y });
+    }
+    stir();
+    settle();
+  });
 </script>
 
 <style>
   .pile {
     display: none;
     position: relative;
-    overflow: hidden;
     margin-top: var(--space-2xl);
     user-select: none;
   }
   :global(html[data-theme="pile"]) .pile { display: block; }
-  /* the dunes step aside for plain paper */
-  :global(html[data-theme="pile"] #dune-bg) { opacity: 0; }
-  :global(#dune-bg) { transition: opacity 500ms ease; }
+  /* a pill thrown at the edge must not make the page scroll sideways (clipping .pile-layer would block clicks on pills) */
+  :global(html[data-theme="pile"]) { overflow-x: hidden; }
+  /* the pile's ground line, across the whole page, replaces the footer's own line */
+  :global(html[data-theme="pile"]) .pile ~ :global(.site-footer) { margin-top: 0; border-top-color: transparent; }
 
   .pile-title {
     position: absolute;
@@ -157,19 +234,32 @@ const pills = [
     letter-spacing: -0.01em;
   }
 
+  /* just the ground line: pills are placed from its middle and move over the whole page */
+  .pile-layer {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    z-index: 2;
+    width: 100%;
+    transform: translateX(-50%);
+    border-bottom: var(--border);
+    pointer-events: none;
+  }
+
   .pill {
     position: absolute;
-    top: 0;
-    left: 0;
-    transform: translateY(-200px);
+    bottom: 0;
+    left: 50%;
+    visibility: hidden;
+    pointer-events: auto;
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 5px 14px;
+    gap: 8px;
+    padding: 7px 18px;
     border: var(--border);
     border-radius: 999px;
     background: var(--color-bg-alt);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 500;
     line-height: 1.4;
     white-space: nowrap;

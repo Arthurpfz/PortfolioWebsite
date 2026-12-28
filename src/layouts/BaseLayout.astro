@@ -23,6 +23,9 @@ const {
   article,
 } = Astro.props;
 
+// the pile falls on the menu pages only, never over an article
+const hasPile = ['/', '/builds/', '/experience/'].includes(Astro.url.pathname.replace(/\/?$/, '/'));
+
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 
@@ -86,7 +89,7 @@ const jsonLd = article
     <main id="main-content" role="main">
       <slot />
     </main>
-    <ThemePile />
+    {hasPile && <ThemePile />}
     <Footer />
   </body>
 </html>

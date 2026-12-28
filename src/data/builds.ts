@@ -1,4 +1,5 @@
 // Shared by /builds and the Pile theme (ThemePile.astro).
+// Same order as the feed: newest first (a feed card's `updated` date counts, else its `date`).
 export type Build = {
   name: string;
   tagline: string;
@@ -8,17 +9,6 @@ export type Build = {
 };
 
 export const builds: Build[] = [
-  {
-    name: 'Croissant Ride',
-    tagline: "My own indoor training app, in the browser. Pair a smart trainer over Bluetooth, ride ERG workouts (or your coach's Zwift files) through 3D worlds, then post the ride to Strava or Intervals.icu. Free, open source, nothing to sign up for.",
-    stack: 'TypeScript · Three.js · Web Bluetooth · FTMS · Garmin FIT SDK',
-    status: 'in use',
-    links: [
-      { label: 'Article', href: '/archive/croissant-ride/' },
-      { label: 'Live', href: 'https://croissantride.com', external: true },
-      { label: 'GitHub', href: 'https://github.com/Arthurpfz/croissant-ride', external: true },
-    ],
-  },
   {
     name: 'Croissant Snow',
     tagline: "My ski GPS. I tap a lift and it traces the pistes and lifts to get there from where I'm standing. Portes du Soleil and Les 3 Vallées, no signal needed.",
@@ -30,14 +20,24 @@ export const builds: Build[] = [
     ],
   },
   {
-    name: 'Croissant tri-coach',
-    tagline: "My triathlon coach, on Telegram. It grades every workout against my fitness and plans next week every Sunday. Data lives in tricoach-db, a ~250-line SQLite API I wrote to replace Airtable.",
-    stack: 'n8n · Claude · Intervals.icu API · Telegram · SQLite · Docker',
+    name: "Vault (Arthur's 2nd Brain)",
+    tagline: "My second brain. Plain markdown on a VPS, read in Obsidian on my Mac, synced by Syncthing. Bots capture, scheduled jobs keep it tidy, Claude answers questions over it. The architecture and schema are public.",
+    stack: 'Obsidian · Claude · Syncthing · Markdown',
     status: 'in use',
     links: [
-      { label: 'Article', href: '/archive/the-coach-that-watches-the-data/' },
-      { label: 'GitHub', href: 'https://github.com/Arthurpfz/tri-coach', external: true },
-      { label: 'tricoach-db', href: 'https://github.com/Arthurpfz/tricoach-db', external: true },
+      { label: 'Article', href: '/archive/stop-typing-second-brain/' },
+      { label: 'GitHub', href: 'https://github.com/Arthurpfz/vault-system-template', external: true },
+    ],
+  },
+  {
+    name: 'Croissant Ride',
+    tagline: "My own indoor training app, in the browser. Pair a smart trainer over Bluetooth, ride ERG workouts (or your coach's Zwift files) through 3D worlds, then post the ride to Strava or Intervals.icu. Free, open source, nothing to sign up for.",
+    stack: 'TypeScript · Three.js · Web Bluetooth · FTMS · Garmin FIT SDK',
+    status: 'in use',
+    links: [
+      { label: 'Article', href: '/archive/croissant-ride/' },
+      { label: 'Live', href: 'https://croissantride.com', external: true },
+      { label: 'GitHub', href: 'https://github.com/Arthurpfz/croissant-ride', external: true },
     ],
   },
   {
@@ -54,20 +54,15 @@ export const builds: Build[] = [
     status: 'in use',
   },
   {
-    name: "Vault (Arthur's 2nd Brain)",
-    tagline: "My second brain. Plain markdown on a VPS, read in Obsidian on my Mac, synced by Syncthing. Bots capture, scheduled jobs keep it tidy, Claude answers questions over it. The architecture and schema are public.",
-    stack: 'Obsidian · Claude · Syncthing · Markdown',
+    name: 'Croissant tri-coach',
+    tagline: "My triathlon coach, on Telegram. It grades every workout against my fitness and plans next week every Sunday. Data lives in tricoach-db, a ~250-line SQLite API I wrote to replace Airtable.",
+    stack: 'n8n · Claude · Intervals.icu API · Telegram · SQLite · Docker',
     status: 'in use',
     links: [
-      { label: 'Article', href: '/archive/stop-typing-second-brain/' },
-      { label: 'GitHub', href: 'https://github.com/Arthurpfz/vault-system-template', external: true },
+      { label: 'Article', href: '/archive/the-coach-that-watches-the-data/' },
+      { label: 'GitHub', href: 'https://github.com/Arthurpfz/tri-coach', external: true },
+      { label: 'tricoach-db', href: 'https://github.com/Arthurpfz/tricoach-db', external: true },
     ],
-  },
-  {
-    name: 'Brain Digest',
-    tagline: "Every Monday, one recently updated vault page comes back to me on Telegram as ~150 words on one tension or surprising fact. If it could have been written a month ago, it failed. One n8n workflow.",
-    stack: 'n8n · Claude Haiku · OpenRouter · Telegram',
-    status: 'paused',
   },
   {
     name: 'Voice Notes',

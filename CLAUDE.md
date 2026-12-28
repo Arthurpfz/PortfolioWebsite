@@ -82,7 +82,7 @@ When Arthur asks for an article, do all of this without being asked:
 
 1. **Article:** `src/content/articles/<slug>.md`, written with the `portfolio-tone` skill, facts checked against the project's vault page, memory and code.
 2. **Feed card:** `src/content/feed/<slug>.md`, with `link: "/archive/<slug>/"` and `icon: "◈"`.
-3. **Builds entry** (articles about a build): `src/data/builds.ts`, with `Article` and `Live` links, plus `GitHub` if the repo is public. If the build is already listed, add the `Article` link.
+3. **Builds entry** (articles about a build): `src/data/builds.ts`, with `Article` and `Live` links, plus `GitHub` if the repo is public. If the build is already listed, add the `Article` link. Builds keep the order of the feed, newest first: move the entry when its feed card moves.
 4. **Pictures:** in `public/images/<slug>/`. The site tints every `<img>` blue: when colours matter (maps, screenshots), use an `<img>` tag with `style="filter: none"`.
 5. **Changelog:** every article ends with `## Changelog`, newest first, one short bullet per date: `- **2026-11-12:** Fixed pairing on Android.` Real dates only (git history, vault). Add a bullet whenever the build or the article changes.
 6. **Check:** build, then look at the article on desktop and phone, and click the links on Feed and Builds.

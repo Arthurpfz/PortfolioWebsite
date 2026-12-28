@@ -19,10 +19,12 @@ const statusLabel: Record<Build['status'], string> = {
   </header>
 
   <section class="builds" aria-label="Builds">
-    {builds.map(b => (
+    {builds.map(b => {
+      const article = b.links?.find(l => l.label === 'Article')?.href;
+      return (
       <article class="build">
         <header class="build-header">
-          <h2 class="build-name">{b.name}</h2>
+          <h2 class="build-name">{article ? <a class="build-open" href={article}>{b.name}</a> : b.name}</h2>
           <div class="build-status">{statusLabel[b.status]}</div>
         </header>
         <p class="build-tagline">{b.tagline}</p>
@@ -41,7 +43,8 @@ const statusLabel: Record<Build['status'], string> = {
           </div>
         )}
       </article>
-    ))}
+      );
+    })}
   </section>
 </BaseLayout>
 
@@ -61,8 +64,25 @@ const statusLabel: Record<Build['status'], string> = {
   }
 
   .build {
+    position: relative;
     padding: var(--space-lg) 0;
     border-bottom: var(--border);
+  }
+
+  /* the title link covers the whole card; .build-links a sits above it */
+  .build-open,
+  .build-open:hover {
+    text-decoration: none;
+  }
+
+  .build-open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .build:has(.build-open:hover) {
+    opacity: 0.6;
   }
 
   .build-header {
@@ -114,6 +134,8 @@ const statusLabel: Record<Build['status'], string> = {
   }
 
   .build-links a {
+    position: relative;
+    z-index: 1;
     text-decoration: underline;
     opacity: 0.75;
   }

@@ -61,7 +61,7 @@ Links:
 ### Content Collections (`src/content.config.ts`)
 
 **articles** — `src/content/articles/*.md`
-- Schema: title, date, updated (optional; set it when you add an update-log entry — drives the UPDATED label, `dateModified` and sitemap `lastmod`), description, categories, tags, draft, image (optional share image; default `og.png`)
+- Schema: title, date, updated (optional; the date of the newest changelog entry when the build or the text really changed, not for typos — drives the UPDATED label, `dateModified` and sitemap `lastmod`), description, categories, tags, draft, image (optional share image; default `og.png`)
 
 **feed** — `src/content/feed/*.md`
 - Schema: title, date, description, link (optional), icon (optional)
@@ -71,6 +71,10 @@ Links:
 - `BaseLayout.astro` — wraps all pages, imports global.css + Inter, sets canonical / Open Graph / Twitter tags and JSON-LD (Person, or BlogPosting on articles; `og.png` unless the article sets `image`), renders Navigation + main slot + `Footer.astro` (LinkedIn/GitHub/X; Impressum/Privacy links appear once those pages exist; `/privacy` covers arthurpfz.com + croissantride.com, live 2026-11-10; `/impressum` added for tips on croissantride.com 2026-11-11: its build stops if the address lines at the top are emptied, see vault `decisions`)
 - **Analytics:** self-hosted Umami (cookieless, no consent banner) at https://stats.arthurpfz.com; one script tag in `BaseLayout.astro`, counting only on `arthurpfz.com` (not localhost or previews)
 
+## Style guide
+
+The model is `src/content/articles/croissant-ride.md`. It opens with the itch, in plain first person: "I was unsatisfied with my indoor training app." Then the fix, without hype: "So I built my own and cut it to the essentials". Then how to use it, in one breath: "Open croissantride.com in Chrome, pair, ride." One joke, and only one: "Yes, there is a cosmic map." A picture or video sits near the top. Features are a list where each bullet starts with the benefit in bold, then says it in a sentence or two, with a real number when there is one: "**Never lose a ride.** Recording is saved every 5 seconds". It ends on the link, then the changelog. Short sentences, everyday words, nothing oversold. The full rules and banned phrases are in the `portfolio-tone` skill.
+
 ## New article checklist
 
 When Arthur asks for an article, do all of this without being asked:
@@ -79,8 +83,9 @@ When Arthur asks for an article, do all of this without being asked:
 2. **Feed card:** `src/content/feed/<slug>.md`, with `link: "/archive/<slug>/"` and `icon: "◈"`.
 3. **Builds entry** (articles about a build): `src/data/builds.ts`, with `Article` and `Live` links, plus `GitHub` if the repo is public. If the build is already listed, add the `Article` link.
 4. **Pictures:** in `public/images/<slug>/`. The site tints every `<img>` blue: when colours matter (maps, screenshots), use an `<img>` tag with `style="filter: none"`.
-5. **Check:** build, then look at the article on desktop and phone, and click the links on Feed and Builds.
-6. **Publish** only after Arthur says yes, then check the live pages.
+5. **Changelog:** every article ends with `## Changelog`, newest first, one short bullet per date: `- **2026-11-12:** Fixed pairing on Android.` Real dates only (git history, vault). Add a bullet whenever the build or the article changes.
+6. **Check:** build, then look at the article on desktop and phone, and click the links on Feed and Builds.
+7. **Publish** only after Arthur says yes, then check the live pages.
 
 ## Key Patterns
 

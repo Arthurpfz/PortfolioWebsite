@@ -3,7 +3,7 @@ name: portfolio-tone
 description: >
   Arthur's writing voice for arthurpfz.com. Use before writing or editing any site copy: new
   build write-ups or essays in src/content/articles, feed cards in src/content/feed, Builds
-  taglines in src/pages/builds.astro, update-log entries, page descriptions. Also use when
+  taglines in src/data/builds.ts, changelog entries, page descriptions. Also use when
   asked "does this sound AI?", "make it less verbose", or to review a draft's tone.
 ---
 
@@ -42,7 +42,7 @@ built it, "Yes, there is a cosmic map"), the About page (`src/pages/experience.a
 - "Not X. Not Y. Not Z." sections, and "It's not X, it's Y" contrasts.
 - Slogan closers: "Capture once, reuse everywhere."
 - Em dashes. Use a comma, colon, full stop or brackets. Max one per piece. (Fine inside code
-  blocks, bot sample output, and the `**date** —` update-log format.)
+  blocks and bot sample output.)
 - Spec dumps: more than ~4 items crammed into one sentence. Cut to the ones a reader cares about.
 - The same skeleton for every article. Vary headings and order to fit the piece.
 - Unsupported claims ("zero recurring cost" when an API is paid). Check facts against memory and
@@ -56,7 +56,7 @@ built it, "Yes, there is a cosmic map"), the About page (`src/pages/experience.a
 | Builds `tagline` | 1–3 sentences, ≤ 40 words; stack goes in `stack`, not the tagline |
 | Article `description` | 1 sentence, ≤ 30 words |
 | Build write-up | 300–1100 words; diagrams and code blocks don't count |
-| Update-log entry | 1–2 sentences, what changed and why |
+| Changelog entry | A few words, ≤ 12: what changed |
 
 ## Before / after
 

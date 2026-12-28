@@ -5,9 +5,12 @@ import Footer from '../components/Footer.astro';
 import DuneBackground from '../components/DuneBackground.astro';
 import NightFigures from '../components/NightFigures.astro';
 import ThemePile from '../components/ThemePile.astro';
+import ThemeHorizon from '../components/ThemeHorizon.astro';
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-700.css';
+import '@fontsource/vt323/latin-400.css';
+import '@fontsource/press-start-2p/latin-400.css';
 import '../styles/global.css';
 
 interface Props {
@@ -91,6 +94,7 @@ const jsonLd = article
     <main id="main-content" role="main">
       <slot />
     </main>
+    <ThemeHorizon />
     {hasPile && <ThemePile />}
     <Footer />
   </body>

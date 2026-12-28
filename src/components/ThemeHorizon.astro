@@ -1,0 +1,306 @@
+---
+// Horizon theme: a fixed landscape behind the whole page (starry sky, striped sun, a grid floor rolling closer,
+// a bike that rides out of the sun and past the reader), and the page's h1 as a small chrome pixel logo.
+// Articles get the landscape but keep a plain title. The h1 stays in the page as invisible text; the logo is its background image.
+// The bike is a picture sheet made by scripts/horizon-rider; it only downloads when the theme is on.
+import sheet from '../assets/horizon/rider.webp';
+import rider from '../assets/horizon/rider.json';
+---
+
+<canvas id="horizon" class="horizon" aria-hidden="true"></canvas>
+
+<script is:inline define:vars={{ sheetUrl: sheet.src, rider }}>
+  // inline and right after the content, so the title's height is set before the first paint
+  (function () {
+    var root = document.documentElement, canvas = document.getElementById('horizon'), ctx = canvas.getContext('2d');
+    var h1 = document.querySelector('main h1:not(.article-header__title)');
+    var reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var PURPLE = [153, 69, 255], GREEN = [20, 241, 149], WHITE = [255, 255, 255], PAGE = '#090416';
+
+    function mix(a, b, t) { return a.map(function (v, i) { return v + (b[i] - v) * t; }); }
+    function css(c, alpha) { return 'rgba(' + c.map(Math.round) + ',' + alpha + ')'; }
+
+    /* ---- landscape ---- */
+    var W, H, ground, depth, still, stars, across, scale, textEnd;
+
+    function buildScene() {
+      var dpr = Math.min(devicePixelRatio || 1, 2);
+      if (W === canvas.clientWidth && H === canvas.clientHeight && scale === dpr) return;
+      W = canvas.clientWidth; H = canvas.clientHeight; scale = dpr;
+      ground = Math.round(H * .77); depth = H - ground;
+      textEnd = document.getElementById('main-content').getBoundingClientRect().right;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.scale(dpr, dpr);
+      across = ctx.createLinearGradient(0, 0, W, 0);
+      across.addColorStop(0, css(PURPLE, 1)); across.addColorStop(1, css(GREEN, 1));
+
+      // everything that doesn't move is painted once
+      still = document.createElement('canvas');
+      still.width = canvas.width; still.height = canvas.height;
+      var s = still.getContext('2d');
+      s.scale(dpr, dpr);
+      s.fillStyle = PAGE; s.fillRect(0, 0, W, H);
+      [[W * .2, PURPLE, .3], [W * .85, GREEN, .13]].forEach(function (g) {
+        var r = Math.max(W * .45, H * .6), glow = s.createRadialGradient(g[0], ground, 0, g[0], ground, r);
+        glow.addColorStop(0, css(g[1], g[2])); glow.addColorStop(1, css(g[1], 0));
+        s.fillStyle = glow; s.fillRect(0, 0, W, H);
+      });
+
+      // a trace of grain, or the soft glows show rings
+      var grain = document.createElement('canvas'), g = grain.getContext('2d');
+      grain.width = grain.height = 256;
+      var noise = g.createImageData(256, 256);
+      for (var j = 0; j < noise.data.length; j += 4) {
+        noise.data[j] = noise.data[j + 1] = noise.data[j + 2] = Math.random() * 255;
+        noise.data[j + 3] = 8;
+      }
+      g.putImageData(noise, 0, 0);
+      s.fillStyle = s.createPattern(grain, 'repeat'); s.fillRect(0, 0, W, H);
+
+      // sun: solid on top, cut into stripes below; the green end is fainter so small text stays readable on it
+      var r = Math.min(H * .26, W * .36), light = s.createLinearGradient(0, ground - r, 0, ground);
+      light.addColorStop(0, css(PURPLE, .36)); light.addColorStop(1, css(mix(PURPLE, GREEN, .75), .16));
+      s.save();
+      s.beginPath();
+      s.rect(0, 0, W, ground - r * .55);
+      for (var i = 0, y = ground - r * .55; y < ground; i++, y += r * .13) s.rect(0, y + r * .008 * (i + 2), W, r * (.13 - .008 * (i + 2)));
+      s.clip();
+      s.fillStyle = light;
+      s.beginPath(); s.arc(W / 2, ground, r, Math.PI, 0); s.fill();
+      s.restore();
+
+      // floor: horizon line and the rails running towards the reader
+      s.fillStyle = PAGE; s.fillRect(0, ground, W, depth);
+      s.globalAlpha = .7; s.fillStyle = across; s.fillRect(0, ground, W, 1.5);
+      s.globalAlpha = .4; s.strokeStyle = across;
+      s.beginPath();
+      for (var k = Math.ceil(W / 2 / (depth * .13)), n = -k; n <= k; n++) {
+        s.moveTo(W / 2 + n * depth * .13, ground); s.lineTo(W / 2 + n * depth, H);
+      }
+      s.stroke();
+
+      stars = Array.from({ length: Math.round(W * ground / 5000) }, function () {
+        var pick = Math.random();
+        return {
+          x: Math.random() * W, y: Math.random() * ground, size: Math.random() > .85 ? 2 : 1.3, speed: .4 + Math.random() * .9,
+          color: css(pick > .8 ? GREEN : pick > .45 ? WHITE : PURPLE, 1),
+        };
+      });
+    }
+
+    function draw(t) {
+      ctx.globalAlpha = 1;
+      ctx.drawImage(still, 0, 0, W, H);
+      stars.forEach(function (s) {
+        ctx.globalAlpha = .15 + .4 * Math.abs(Math.sin(t * s.speed + s.x));
+        ctx.fillStyle = s.color; ctx.fillRect(s.x, s.y, s.size, s.size);
+      });
+      ctx.fillStyle = across;
+      for (var n = 1; n < 16; n++) { // the floor's cross lines roll closer
+        var z = depth * 1.1 / (n - t * .35 % 1);
+        if (z > depth) continue;
+        ctx.globalAlpha = .4 * Math.min(1, z / depth * 2.7);
+        ctx.fillRect(0, ground + z, W, 1);
+      }
+      ctx.globalAlpha = 1;
+      ride(t);
+    }
+
+    /* ---- rider: a frame is [time, sideways, size, tail light x, y, then x, y, w, h in the sheet] ---- */
+    var riding = false, departure = 0, picture, ready = false, cells = { lit: [], dim: [] }, TRIP = rider.frames[rider.frames.length - 1][0], PAUSE = 2;
+
+    function loadRider() {
+      if (picture) return;
+      picture = new Image();
+      picture.src = sheetUrl;
+      picture.decode().then(function () { ready = true; departure = performance.now() / 1000; wake(); }, function () { picture = null; }); // failed: try again next time
+    }
+
+    // one frame cut out of the sheet on first use, so nothing big is ever processed at once;
+    // "dim" has its lights turned down, for when it passes behind text
+    function cell(kind, i) {
+      if (cells[kind][i]) return cells[kind][i];
+      var f = rider.frames[i], cut = document.createElement('canvas'), c = cut.getContext('2d', { willReadFrequently: true });
+      cut.width = f[7]; cut.height = f[8];
+      c.drawImage(picture, f[5], f[6], f[7], f[8], 0, 0, f[7], f[8]);
+      if (kind === 'dim') {
+        var pixels = c.getImageData(0, 0, f[7], f[8]), p = pixels.data, MAX = .063; // small text keeps 4.5:1 on it
+        for (var n = 0; n < p.length; n += 4) {
+          var light = .2126 * LINEAR[p[n]] + .7152 * LINEAR[p[n + 1]] + .0722 * LINEAR[p[n + 2]];
+          if (light <= MAX) continue;
+          var k = Math.pow(MAX / light, 1 / 2.2);
+          p[n] *= k; p[n + 1] *= k; p[n + 2] *= k;
+        }
+        c.putImageData(pixels, 0, 0);
+      }
+      return cells[kind][i] = cut;
+    }
+    var LINEAR = Array.from({ length: 256 }, function (_, i) { return Math.pow(i / 255, 2.2); });
+
+    function locate(time) { // where the bike is on screen, in the same perspective as the floor
+      var f = rider.frames, i = 0, zoom = rider.lens * Math.max(Math.min(H / 900, W / 800, 1.15), W / 2600);
+      while (i < f.length - 2 && f[i + 1][0] <= time) i++;
+      var u = (time - f[i][0]) / (f[i + 1][0] - f[i][0]);
+      function v(n) { return f[i][n] + (f[i + 1][n] - f[i][n]) * u; }
+      var k = v(2) * zoom, x = W / 2 + v(1) * zoom, y = ground + rider.camera * k;
+      return { i: i, u: u, k: k, x: x, y: y, tailX: x + v(3) * k, tailY: y + v(4) * k };
+    }
+
+    function ride(t) {
+      if (!ready) return;
+      var time = (t - departure) % (TRIP + PAUSE), b;
+      if (reduceMotion) { // parked: in the right margin if it fits there, else far away on the horizon
+        for (time = TRIP, b = locate(time); time > 6 && b.x + b.k * 1.1 > W; time -= .05) b = locate(time);
+        if (b.x - b.k * 1.1 < textEnd) time = 4;
+      }
+      b = locate(Math.min(time, TRIP));
+      riding = time < TRIP && b.x - b.k * 1.2 < W;
+      if (!riding) return;
+
+      if (!reduceMotion) { // light trail
+        ctx.strokeStyle = css(PURPLE, 1);
+        for (var j = 1, to = b; j < 32 && time > j * .04; j++) {
+          var from = locate(time - j * .04);
+          ctx.globalAlpha = .6 * Math.pow(1 - j / 32, 1.5); ctx.lineWidth = Math.max(.6, from.k * .02);
+          ctx.beginPath(); ctx.moveTo(from.tailX, from.tailY); ctx.lineTo(to.tailX, to.tailY); ctx.stroke();
+          to = from;
+        }
+      }
+      function paint(kind, alpha, mirrored) {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        if (mirrored) ctx.scale(1, -1);
+        [[b.i, 1], [b.i + 1, b.u]].forEach(function (part) { // blend with the next frame
+          var cut = cell(kind, part[0]), h = rider.height * b.k, w = h * cut.width / cut.height;
+          ctx.globalAlpha = alpha * part[1];
+          ctx.drawImage(cut, -w / 2, -h * rider.foot, w, h);
+        });
+        ctx.restore();
+      }
+      var arrive = Math.min(1, time * 2);
+      var beam = reduceMotion ? 0 : arrive * Math.max(0, Math.min(1, 5 - time)); // the headlight is what you see first, until the bike turns
+      paint('dim', .2 * arrive, true); // reflection
+      paint('dim', arrive);
+      for (var n = 1; n <= 8; n++) { // full lights on every part that has left the text behind, with a soft edge
+        var edge = textEnd + n * 6;
+        if (b.x + b.k * 1.2 < edge) break;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(edge, 0, n < 8 ? 6 : W, H); ctx.clip();
+        paint('lit', n / 8);
+        ctx.restore();
+      }
+      if (beam) {
+        ctx.globalAlpha = beam;
+        ctx.fillStyle = css(WHITE, .95); ctx.beginPath(); ctx.arc(b.x, b.y - b.k * .62, Math.min(2, 1.2 + b.k * .02), 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    /* ---- title: letters of 8x8 font pixels, stretched to 2x3, slanted, purple to green with a chrome shine ---- */
+    var SX = 2, SY = 3, ADVANCE = SX * 8 + 1, CAP = SY * 7, PITCH = CAP + 7, titleWidth, titleFont;
+
+    function size(text) { return text.length - (text.split(' ').length - 1) / 2; } // in letters; a space is half of one
+
+    function buildTitle(fontReady) {
+      if (!h1 || titleWidth === h1.clientWidth && titleFont === fontReady) return;
+      titleWidth = h1.clientWidth; titleFont = fontReady;
+      var words = h1.textContent.trim().replace(/\.$/, '').toUpperCase().split(/\s+/);
+      var longest = Math.max.apply(null, words.map(size)), px = 2; // CSS pixels per logo pixel
+      while (px > 1 && (longest * ADVANCE + 12) * px > titleWidth) px -= .5;
+      var fits = Math.max(longest, (titleWidth / px - 12) / ADVANCE);
+      var lines = words.reduce(function (all, w) {
+        var last = all[all.length - 1];
+        if (last && size(last + ' ' + w) <= fits) all[all.length - 1] = last + ' ' + w; else all.push(w);
+        return all;
+      }, []);
+      var w = Math.ceil(Math.max.apply(null, lines.map(size)) * ADVANCE) + 12, h = PITCH * (lines.length - 1) + CAP + 2;
+      h1.style.setProperty('--logo-w', w * px + 'px');
+      h1.style.setProperty('--logo-h', h * px + 'px');
+      if (fontReady) h1.style.setProperty('--logo', 'url(' + paintLogo(lines, w, h) + ')');
+    }
+
+    function paintLogo(lines, w, h) {
+      var logo = document.createElement('canvas'), out = logo.getContext('2d'), row = new Int16Array(w * h).fill(-1), x, y;
+      logo.width = w; logo.height = h;
+      lines.forEach(function (line, n) {
+        var sheet = document.createElement('canvas'), s = sheet.getContext('2d');
+        sheet.width = w; sheet.height = CAP; // this font's capitals start at the very top of the line
+        s.scale(SX, SY);
+        s.font = '8px "Press Start 2P"';
+        var x0 = Math.round((w - size(line) * ADVANCE) / 2);
+        for (var i = 0; i < line.length; i++) s.fillText(line[i], (x0 + Math.round(size(line.slice(0, i)) * ADVANCE)) / SX, 8);
+        var a = s.getImageData(0, 0, w, sheet.height).data;
+        for (y = 0; y < sheet.height; y++) for (x = 0; x < w; x++) {
+          if (a[(y * w + x) * 4 + 3] < 128) continue;
+          // slant the whole block as one: one pixel sideways for every 4 rows
+          var Y = n * PITCH + y, X = x + Math.round(h / 8) - Math.floor(Y / 4);
+          if (X >= 0 && X < w && Y < h) row[Y * w + X] = y;
+        }
+      });
+      function letter(x, y) { return x >= 0 && y >= 0 && row[y * w + x] >= 0; }
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+        if (letter(x, y)) {
+          var v = row[y * w + x] / CAP, hue = mix(PURPLE, GREEN, x / w);
+          out.fillStyle = css(v < .58 ? mix(hue, WHITE, .12 + v * 1.05) : mix(hue, [22, 6, 52], .42 - (v - .58) * .85), 1);
+        } else if (letter(x - 1, y - 1) || letter(x - 2, y - 2)) out.fillStyle = '#1E0C42'; // short shadow
+        else continue;
+        out.fillRect(x, y, 1, 1);
+      }
+      return logo.toDataURL();
+    }
+
+    /* ---- run only while the theme is on and the tab is visible ---- */
+    var raf = 0, last = 0, fontReady = false;
+    function on() { return root.dataset.theme === 'horizon'; }
+    function frame(now) {
+      raf = 0;
+      if (!on() || document.hidden) return;
+      if (now - last > (riding ? 14 : 40)) { last = now; draw(now / 1000); } // full speed only while the bike is on screen
+      raf = requestAnimationFrame(frame);
+    }
+    function wake() {
+      if (!on()) return;
+      buildScene();
+      buildTitle(fontReady);
+      if (reduceMotion) draw(3); else if (!raf) raf = requestAnimationFrame(frame);
+    }
+    function start() {
+      wake();
+      if (!on()) return;
+      loadRider();
+      if (!h1 || fontReady) return;
+      var loaded = function () { fontReady = true; wake(); };
+      document.fonts.load('8px "Press Start 2P"').then(loaded, loaded);
+    }
+    new MutationObserver(start).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    document.addEventListener('visibilitychange', wake);
+    addEventListener('resize', wake);
+    start();
+  })();
+</script>
+
+<style>
+  .horizon {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100lvh; /* stays put when a phone's address bar slides away */
+    z-index: -1;
+    pointer-events: none;
+  }
+  :global(html[data-theme="horizon"]) .horizon { display: block; }
+
+  :global(html[data-theme="horizon"] #main-content h1:not(.article-header__title)) {
+    height: calc(var(--logo-h, 46px) + 64px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: transparent;
+    overflow: hidden;
+    background: var(--logo, none) center / var(--logo-w) var(--logo-h) no-repeat;
+    image-rendering: pixelated;
+  }
+  :global(html[data-theme="horizon"] #main-content .page-header) { padding-top: 0; }
+</style>

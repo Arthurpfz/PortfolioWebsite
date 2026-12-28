@@ -44,7 +44,7 @@ function isActive(path: string) {
 <script is:inline>
   // "Click" cycles the themes; '' is the default. Add a theme: name it here + a block in design-tokens.css.
   (function () {
-    var THEMES = ['', 'archer', 'pile'];
+    var THEMES = ['', 'archer', 'pile', 'horizon'];
     var root = document.documentElement;
     function change() {
       var next = THEMES[(THEMES.indexOf(root.dataset.theme || '') + 1) % THEMES.length];

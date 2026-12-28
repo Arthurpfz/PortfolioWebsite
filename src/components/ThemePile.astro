@@ -183,6 +183,48 @@ const pills = [
   addEventListener('pointercancel', letGo);
   layer.addEventListener('click', e => { if (moved > 5 && e.detail) e.preventDefault(); });
 
+  // Hitting the end of the page at speed makes the resting pills hop, like the page itself bouncing back.
+  // speed: pixels scrolled per 1/60s; a normal scroll arrives too slowly to move them.
+  let jolted = 0;
+  function jolt(speed: number) {
+    const now = performance.now();
+    if (!engine || still.matches || speed < 15 || now - jolted < 400) return;
+    jolted = now;
+    const up = Math.min(1.5 + speed * .025, 5.5);
+    stir();
+    for (const { b } of pills) {
+      if (b.speed > 3) continue; // still falling, or being thrown
+      M!.Body.setVelocity(b, { x: (Math.random() - .5) * up * .3, y: -up * (.6 + Math.random() * .4) });
+      M!.Body.setAngularVelocity(b, (Math.random() - .5) * up * .012);
+    }
+    wake();
+  }
+  const atEnd = () => scrollY + innerHeight >= root.scrollHeight - 2;
+
+  // arriving at the end
+  let lastY = scrollY, lastT = 0, speed = 0, ended = atEnd();
+  addEventListener('scroll', () => {
+    const now = performance.now(), dt = now - lastT;
+    const v = dt < 100 ? (scrollY - lastY) / Math.max(dt, 8) * 1000 / 60 : 0; // a jump (End key) has no speed
+    const end = atEnd();
+    if (end && !ended) jolt(Math.max(v, speed)); // the last step is cut short by the end, so the one before counts too
+    lastY = scrollY; lastT = now; speed = v; ended = end;
+  }, { passive: true });
+
+  // already at the end: the page can't scroll, so catch the top speed of each new flick.
+  // The peak counts once the speed has clearly dropped again: trackpads jitter on the way up and down.
+  let low = 0, high = 0, wheelT = 0, wheelStart = 0, wheels = 0;
+  addEventListener('wheel', e => {
+    const now = performance.now(), d = e.deltaY;
+    if (now - wheelT > 150) { low = high = wheels = 0; wheelStart = now; }
+    wheelT = now; wheels++;
+    high = Math.max(high, d);
+    if (d > high * .8) return;
+    // events come once per frame: 60 or 120 a second depending on the screen
+    if (high > low * 2 + 15 && atEnd()) jolt(high * (wheels - 1) / (now - wheelStart) * 1000 / 60);
+    low = high = d;
+  }, { passive: true });
+
   // First time (theme switched on, or just arrived on the site): fall down the whole page.
   // On the next pages the pills wait until the end of the page is on screen.
   if (on()) {

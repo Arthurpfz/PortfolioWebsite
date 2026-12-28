@@ -252,6 +252,6 @@
     z-index: -1;
     pointer-events: none;
   }
-  /* Pile theme: the dunes step aside for plain paper */
-  :global(html[data-theme="pile"]) #dune-bg { opacity: 0; }
+  /* Pile and Horizon: the dunes step aside for a plain page */
+  :global(html:is([data-theme="pile"], [data-theme="horizon"])) #dune-bg { opacity: 0; }
 </style>

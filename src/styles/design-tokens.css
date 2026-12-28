@@ -109,6 +109,51 @@ html[data-theme="pile"] {
   --image-filter:      grayscale(1) contrast(1.05);
 }
 
+/* Horizon: Solana purple and green; landscape and title logo are in ThemeHorizon.astro */
+html[data-theme="horizon"] {
+  --color-primary:     #F1E9FF;
+  --color-deep:        #FFFFFF;
+  --color-tint:        rgba(153, 69, 255, 0.14);
+  --color-tint-strong: rgba(153, 69, 255, 0.26);
+  --color-bg:          #090416;
+  --color-bg-alt:      #150B2E;
+  --color-page:        #090416;
+  --color-accent:      #14F195;
+  --color-muted:       #C2AEF3;  /* stays above 4.5:1 even over the sun */
+  --border:            2px dashed rgba(153, 69, 255, 0.75);
+  --border-faint:      2px dashed rgba(153, 69, 255, 0.35);
+  --image-filter:      sepia(0.7) hue-rotate(215deg) saturate(1.8) brightness(0.85);
+  --font-mono:         'VT323', 'Courier New', monospace;
+  /* a pixel font is only crisp at multiples of 8px */
+  --text-nav:          16px;
+  --text-meta:         16px;
+  --text-tag:          16px;
+  --tracking-nav:      0.08em;
+  --tracking-tag:      0.04em;
+  --leading-loose:     1.4;
+}
+
+/* titles and menu go pixel too; #main-content outranks the sizes set in page styles */
+html[data-theme="horizon"] .nav-link {
+  font-family: var(--font-mono);
+  font-size: var(--text-nav);
+  font-weight: 400;
+  letter-spacing: var(--tracking-nav);
+}
+html[data-theme="horizon"] #main-content :is(h1, h2, h3, .list-title) {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  line-height: 1.1;
+}
+html[data-theme="horizon"] #main-content .article-header__title {
+  font-size: 40px;
+  line-height: 1;
+  color: transparent;
+  background: linear-gradient(90deg, #9945FF, #14F195) text;
+  width: fit-content;
+}
+html[data-theme="horizon"] .article-body :is(code, pre) { font-size: 16px; }
+
 /* ------------------------------------------------------------
    RESET & BASE
    ------------------------------------------------------------ */

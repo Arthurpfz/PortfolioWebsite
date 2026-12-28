@@ -1,7 +1,7 @@
 ---
 title: "Croissant Ride"
 date: 2026-11-02
-updated: 2026-11-27
+updated: 2026-12-28
 description: "My own indoor training app, cut to the essentials. Runs in the browser, open source."
 categories: ["Build"]
 tags: ["Cycling", "Web Bluetooth", "Three.js", "Open source"]
@@ -24,7 +24,7 @@ Open [croissantride.com](https://croissantride.com) in Chrome, pair, ride. Yes, 
 - **Pairs over Bluetooth, from the browser.** Smart trainer (FTMS), heart-rate strap, optional cadence sensor. Nothing to install.
 - **Structured workouts in ERG.** The trainer holds the target watts for every step. Nudge targets ±10 W, or drop ERG for a step and ride it on feel. It releases resistance if your cadence collapses, so you never grind to a halt.
 - **Bring your coach's sessions.** Import any Zwift `.zwo` file; coach notes show up during the step.
-- **Switchable worlds.** Three looks, switchable mid-ride: Default Valley, Cosmic Circuit, and Night Draft (above). Worlds are data-only packs, so anyone can make one.
+- **Switchable worlds.** Five of them, and I can switch mid-ride. Default Valley, Cosmic Circuit and Night Draft (above) are for everyday sessions. Le Col and Silver Col are for climbing the real Col du Galibier, in colour or in grey. On a slow phone, there's a plain background. Worlds are data-only packs, so anyone can make one.
 - **Never lose a ride.** Recording is saved every 5 seconds and recovered after a crash.
 - **Post anywhere.** A `.FIT` with laps and HRV for Intervals.icu, Strava, Garmin Connect or TrainingPeaks. Strava gets a ready-made caption.
 
@@ -36,6 +36,7 @@ Croissant Ride is open source under Apache-2.0. Use the hosted version, self-hos
 
 ## Changelog
 
+- **2026-12-28:** Updated the list of worlds.
 - **2026-11-27:** Sessions tagged by purpose and sorted by length.
 - **2026-11-13:** Imported workouts can set a target cadence.
 - **2026-11-12:** Fixed pairing on Android.

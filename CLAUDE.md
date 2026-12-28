@@ -51,7 +51,7 @@ The "Click" button in the nav cycles themes by setting `data-theme` on `<html>`;
 
 ### Navigation (`src/components/Navigation.astro`)
 Left: `arthurpfz.com` → `/`
-Right: Feed, Builds, About, LinkedIn ↗, GitHub ↗, X ↗, Click (theme button)
+Right: Feed, Builds, About, LinkedIn / GitHub / X logos, Click (theme button)
 
 Links:
 - LinkedIn: https://www.linkedin.com/in/apfalzgraf/

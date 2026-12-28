@@ -121,11 +121,11 @@ There's a [template repo with the architecture, schema and skill examples](https
 
 I post build logs on X: [@arthurpfz](https://x.com/arthurpfz).
 
-## Update log
+## Changelog
 
-- **2026-11-22** — Rewrote this page for the current setup: two capture bots, flat page layout, nightly cleanup and weekly digest next to the promote job, Claude Code for questions.
-- **2026-11-10** — Promote now waits for a second mention before creating a page. Vault Writer requires a token.
-- **2026-11-09** — Flattened the wiki: entity and concept folders gone, a page's kind is its `type:` field. Hub-only index. Uncertain extractions go to a review page.
-- **2026-11-08** — Retired the on-VPS agent (Hermes) and QMD. It had ended up only running fixed scripts on a schedule, which n8n does better. Questions over the vault now go to Claude Code running on the VPS, with plain grep over the markdown.
-- **2026-04-27** — Published this write-up.
-- **2026-04-10** — Vault foundation in place. Obsidian on the read side, Claude on the write side, QMD for full-text search, Syncthing mirroring Mac ↔ VPS with no cloud middleman.
+- **2026-11-22:** Page rewritten for the current setup.
+- **2026-11-10:** A topic needs two mentions to get its own page.
+- **2026-11-09:** Flat folders, simpler index.
+- **2026-11-08:** Retired the server agent. Claude Code answers questions.
+- **2026-04-27:** Published.
+- **2026-04-10:** Vault up and running.

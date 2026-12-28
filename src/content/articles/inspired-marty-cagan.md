@@ -169,3 +169,9 @@ HP: MBO, "management by objectives"
 	* Not utilizing the product designer in discovery
 	* Changing priorities
 	* Consensus culture
+
+## Changelog
+
+- **2026-11-10:** Clearer description.
+- **2026-03-14:** Moved to the new site.
+- **2020-03-22:** Published.

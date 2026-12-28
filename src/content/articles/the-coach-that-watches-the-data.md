@@ -1,7 +1,7 @@
 ---
 title: "A tri-coach on Telegram"
 date: 2026-06-07
-updated: 2026-07-14
+updated: 2026-12-01
 description: "My triathlon coach is a Telegram bot. It grades every workout against my fitness and writes next week's plan every Sunday, on a server I run."
 categories: ["Essay"]
 tags: ["Triathlon", "n8n", "Agents", "Self-hosting"]
@@ -109,10 +109,13 @@ The code is open source: [Arthurpfz/tri-coach](https://github.com/Arthurpfz/tri-
 
 I post build logs on X: [@arthurpfz](https://x.com/arthurpfz).
 
-## Update log
+## Changelog
 
-- **2026-07-14** — `/progress` command: 4-week vs prior-4-week improvement scoreboard per discipline. Metrics are intensity-honest — Z2-only efficiency, decoupling from long steady rides only, pool and open-water pace never mixed — plus durability vs race demands, swim technique (DPS/SWOLF), recovery (sleep/HRV/RHR), and a one-line LLM verdict.
-- **2026-07-12** — Wellness-aware coaching: morning readiness (HRV, sleep, RHR) feeds the daily grade and Sunday plan. Auto-detects FTP/threshold test efforts and updates the athlete profile. Run cadence trend, race-week taper module, monthly review, and a nightly reconciliation cron that catches late uploads.
-- **2026-06-07** — Published this writeup. Auto-periodized planning and flex-pool weeks; retired the Strava path — Intervals.icu only.
-- **2026-04-25** — Sessions table: every workout now persists ~45 columns of FIT metrics plus Claude's analysis. Backfilled two months. Added the daily Weekly-Stats Telegram with a 🔥 per training hour.
-- **2026-04-22** — Replaced Airtable with [tricoach-db](https://github.com/Arthurpfz/tricoach-db), a ~250-line self-hosted SQLite API. Zero recurring cost.
+- **2026-12-01:** `/nextweek`: I mention a trip, it plans around it.
+- **2026-11-28:** Mini app inside Telegram. Weekly sync with my COROS watch.
+- **2026-07-16:** Explain button on every analysis.
+- **2026-07-14:** `/progress`: last 4 weeks against the 4 before.
+- **2026-07-12:** Sleep, HRV and resting heart rate count in the grade and the plan.
+- **2026-06-07:** Published. Dropped Strava for Intervals.icu.
+- **2026-04-25:** Every workout saved with its analysis.
+- **2026-04-22:** Replaced Airtable with [tricoach-db](https://github.com/Arthurpfz/tricoach-db).

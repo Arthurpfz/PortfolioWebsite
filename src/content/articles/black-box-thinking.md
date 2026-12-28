@@ -70,3 +70,9 @@ categories: [
 - Redefine failure, celebrate it
 - Japon, failure is very stigmatized and could explain why there is so few entrepreneurship vs. in the USA
 
+## Changelog
+
+- **2026-11-10:** Clearer description.
+- **2026-10-12:** Fixed a typo in the title.
+- **2026-03-14:** Moved to the new site.
+- **2020-11-08:** Published.

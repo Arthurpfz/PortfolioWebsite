@@ -48,3 +48,10 @@ I drew the winter background from French and Swiss relief data, aerial photos an
 - The app is in French.
 
 Try it at [croissant-snow.netlify.app](https://croissant-snow.netlify.app). Open it once on wifi before you go up.
+
+## Changelog
+
+- **2026-12-28:** Published. Added Les 3 Vallées.
+- **2026-12-26:** Winter map, fully offline. New name.
+- **2026-12-24:** First day on the slopes, first GPS fixes.
+- **2026-12-23:** First version.

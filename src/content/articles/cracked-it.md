@@ -117,4 +117,8 @@ How to solve big problems and sell solutions like top strategy consultants. A pr
 12. The 4S method in Action
 13. Conclusion: becoming a master of problem-solving
 
+## Changelog
 
+- **2026-11-10:** Clearer description.
+- **2026-03-14:** Moved to the new site.
+- **2020-04-19:** Published.

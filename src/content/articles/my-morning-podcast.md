@@ -70,3 +70,11 @@ I save around 30 bookmarks a week and read almost none of them (embarrassing). S
 - It lives in Telegram, not a podcast app. No resume or speed control yet.
 - The voices are good, not great. Better ones would roughly double the cost.
 - A source that fails is skipped, not fatal. After Polymarket quietly dropped out for three days, the links message now says what's missing.
+
+## Changelog
+
+- **2026-11-26:** Published. Topics are explained before the news.
+- **2026-11-25:** Send a topic, hear it in the next episode.
+- **2026-11-23:** Sunday edition.
+- **2026-11-07:** Became my only daily briefing.
+- **2026-10-01:** First version.

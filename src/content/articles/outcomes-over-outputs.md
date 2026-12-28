@@ -35,3 +35,10 @@ categories: [
     * Organizational change requires to take colleagues as customers, what are their goals?
 4. Impact mapping for identifying features
     * <img src="/images/outcomes-over-outputs/OutcomesOverOutputs1.jpg" alt="Impact map: the goal &quot;grow mobile advertising&quot; branches to actors (super-fans, concert organisers, artist agents), their impacts and the deliverables that drive them" width="950" height="628" loading="lazy">
+
+## Changelog
+
+- **2026-11-10:** Clearer description.
+- **2026-11-09:** Added text descriptions to the pictures.
+- **2026-03-14:** Moved to the new site.
+- **2020-03-21:** Published.

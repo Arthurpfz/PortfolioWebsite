@@ -134,4 +134,8 @@ categories: [
 	* After this, do a review with all stakeholders and share discussion of the team. Recipes: review discovery work (opportunities, users problems, prototypes, experiments), review delivery work (before showing the solution explain the targets users and the problem, share the progress)
 	* Important to remember: 1) improvements made after release are the most valuable 2) we are rarely happy after a product release because we know all the things we couldn't include…. GREAT ART IS NEVER FINISHED, ONLY ABANDONED
 
+## Changelog
 
+- **2026-11-10:** Clearer description.
+- **2026-03-14:** Moved to the new site.
+- **2020-02-02:** Published.

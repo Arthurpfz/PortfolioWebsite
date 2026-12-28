@@ -123,3 +123,9 @@ Today, modern tools (fMRI, heart rate and eye-tracking, ) allow us to make a shi
     * Use scarcity and be specific "Just sold another! Only one left" > "only 2 left" > "limited supply"
     * Help customers to imagine ownership
     * Avoid corner of death: lower right corner
+
+## Changelog
+
+- **2026-11-10:** Clearer description.
+- **2026-03-14:** Moved to the new site.
+- **2020-04-10:** Published.

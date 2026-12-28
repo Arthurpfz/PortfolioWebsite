@@ -56,3 +56,10 @@ categories: [
     * Etc.
 8. QA
     * ADD = Answer the question, Details a specific example, Describe the benefit explaining why the answer is relevant
+
+## Changelog
+
+- **2026-11-10:** Clearer description.
+- **2026-10-12:** Fixed a typo in the title.
+- **2026-03-14:** Moved to the new site.
+- **2020-04-10:** Published.

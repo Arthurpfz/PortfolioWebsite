@@ -56,4 +56,9 @@ Don't Make Me Think, Revisited: A Common Sense Approach to Web Usability, Steve 
 * Make your site ADA compliant because it's the right thing to do. Great resources for this: "guidelines for accessible and usable website: observing users who work with screen readers", "building an accessible website ' by Joe Clark, "maximum accessibility: making your web site more usable for everyone" by John Slatin and Sharron Rush. Create a skip to main content link at the beginning of each page
 * Good resources: homepage usability %0 websites deconstructed by J Nielsen + the design of everyday thing + a practical guide to usability testing
 
+## Changelog
 
+- **2026-11-10:** Clearer description.
+- **2026-10-12:** Fixed a typo in the title.
+- **2026-03-14:** Moved to the new site.
+- **2020-04-11:** Published.

@@ -56,6 +56,10 @@ categories: [
 * A good strategy is a hypothesis of what will work
 * This hypothesis should be built around induction, analogy, judgment, and insights
 * In science, a hypothesis is a testable explanation for something that happens
-* S. jobs' operating principles: (1) imagine a product that is “insanely great,” (2) assemble a small team of the very best engineers and designers in the world, (3) make the product visually stunning and easy to use, pouring innovation into the user interface, (4) tell the world how cool and trendy 
+* S. jobs' operating principles: (1) imagine a product that is “insanely great,” (2) assemble a small team of the very best engineers and designers in the world, (3) make the product visually stunning and easy to use, pouring innovation into the user interface, (4) tell the world how cool and trendy
 
+## Changelog
 
+- **2026-11-10:** Clearer description.
+- **2026-03-14:** Moved to the new site.
+- **2020-05-17:** Published.

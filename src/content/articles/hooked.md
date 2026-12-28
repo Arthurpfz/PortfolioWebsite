@@ -79,3 +79,10 @@ categories: [
     * Steps: 1) dig into data to find how people are behaving and using the product. 2) Generate new hypotheses, study the actions end paths taken by devoted users. 3)Modify the product to influence other people to follow the same path.
     * Nascent behaviors = new behaviors that few people see or do and yet ultimately fulfill a mass-market need.
     * TODO: Be aware of your behaviors and emotions for the next week as you use everyday products. Ask yourself: What triggered me? Was I prompted internally? Or Externally? Am I using this product as intended? How might these products improve their on-boarding funnels, re-engage users to invest in their service?...
+
+## Changelog
+
+- **2026-11-10:** Clearer description.
+- **2026-11-09:** Added text descriptions to the pictures.
+- **2026-03-14:** Moved to the new site.
+- **2020-04-13:** Published.

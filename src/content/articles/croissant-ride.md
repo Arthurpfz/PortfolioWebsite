@@ -1,6 +1,7 @@
 ---
 title: "Croissant Ride"
 date: 2026-11-02
+updated: 2026-11-27
 description: "My own indoor training app, cut to the essentials. Runs in the browser, open source."
 categories: ["Build"]
 tags: ["Cycling", "Web Bluetooth", "Three.js", "Open source"]
@@ -32,3 +33,13 @@ Open [croissantride.com](https://croissantride.com) in Chrome, pair, ride. Yes, 
 Croissant Ride is open source under Apache-2.0. Use the hosted version, self-host it (it's a static site), or improve it. A new trainer is one driver file, a new world is one JSON file.
 
 [github.com/Arthurpfz/croissant-ride](https://github.com/Arthurpfz/croissant-ride)
+
+## Changelog
+
+- **2026-11-27:** Sessions tagged by purpose and sorted by length.
+- **2026-11-13:** Imported workouts can set a target cadence.
+- **2026-11-12:** Fixed pairing on Android.
+- **2026-11-11:** Le Col rebuilt from aerial photos. New ramp FTP test.
+- **2026-11-07:** Floating mini window.
+- **2026-11-04:** Moved to croissantride.com.
+- **2026-11-02:** Published, open source.

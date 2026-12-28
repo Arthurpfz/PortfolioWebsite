@@ -123,3 +123,10 @@ categories: [
 	* Try out promising tools and new techniques
 	* Ensure your team had the right skills
     * Cultivate your team's collaboration
+
+## Changelog
+
+- **2026-11-10:** Clearer description.
+- **2026-11-09:** Added text descriptions to the pictures.
+- **2026-03-14:** Moved to the new site.
+- **2020-02-02:** Published.

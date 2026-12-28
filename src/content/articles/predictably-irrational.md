@@ -72,4 +72,8 @@ categories: [
     * People are willing to sacrifice their own pleasure to project a certain image to others
     * The pain of paying lunches could be reduced if a paying rotation was made with your friends at a restaurant.
 
+## Changelog
 
+- **2026-11-10:** Clearer description.
+- **2026-03-14:** Moved to the new site.
+- **2020-04-11:** Published.

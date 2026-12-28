@@ -158,6 +158,8 @@ categories: [
 - Persons to follow: nir eyel, bj fogg, joe oppenheimer, jon winman, john beshears
 - Tiny habits book
 
+## Changelog
 
-
-
+- **2026-11-10:** Clearer description.
+- **2026-03-14:** Moved to the new site.
+- **2020-11-08:** Published.

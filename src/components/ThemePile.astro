@@ -1,6 +1,6 @@
 ---
 // Pile theme: builds and book summaries fall down the whole page as pills and pile up on the footer line (Matter.js physics).
-// Hidden, and nothing downloads, unless the theme is on. Mouse can pick pills up and throw them anywhere on the page; a click still follows the link.
+// Hidden, and nothing downloads, unless the theme is on. Mouse or finger can pick pills up and throw them anywhere on the page; a click still follows the link.
 import { getCollection } from 'astro:content';
 import { builds } from '../data/builds';
 
@@ -148,8 +148,8 @@ const pills = [
 
   const stir = () => pills.forEach(p => M!.Sleeping.set(p.b, false));
 
-  // mouse: pick a pill up and throw it; a drag doesn't count as a click
-  let grab: import('matter-js').Constraint | null = null, moved = 0, mouseX = 0, mouseY = 0;
+  // pick a pill up and throw it; a drag doesn't count as a click
+  let grab: import('matter-js').Constraint | null = null, held = false, moved = 0, mouseX = 0, mouseY = 0, downX = 0, downY = 0, downT = 0;
   // read every frame, so a held pill also follows when the page scrolls
   const pointer = () => {
     const r = layer.getBoundingClientRect(), side = width / 2;
@@ -158,8 +158,9 @@ const pills = [
   layer.addEventListener('pointerdown', e => {
     moved = 0;
     const p = pills.find(p => p.el === e.target);
-    if (e.pointerType !== 'mouse' || e.button || !p || still.matches) return;
-    mouseX = e.clientX; mouseY = e.clientY;
+    if (grab || !e.isPrimary || e.button || !p || still.matches) return;
+    mouseX = downX = e.clientX; mouseY = downY = e.clientY;
+    downT = performance.now(); held = false;
     const at = pointer();
     stir();
     grab = M!.Constraint.create({ pointA: at, bodyB: p.b, pointB: { x: at.x - p.b.position.x, y: at.y - p.b.position.y }, stiffness: .2, damping: .1 });
@@ -168,12 +169,12 @@ const pills = [
   });
   // listened on window, not pointer capture: capture would retarget the click away from the link
   addEventListener('pointermove', e => {
-    if (!grab) return;
-    moved += Math.hypot(e.clientX - mouseX, e.clientY - mouseY);
+    if (!grab || !e.isPrimary) return;
+    moved = Math.max(moved, Math.hypot(e.clientX - downX, e.clientY - downY));
     mouseX = e.clientX; mouseY = e.clientY;
   });
-  const letGo = () => {
-    if (!grab || !engine) return;
+  const letGo = (e?: PointerEvent) => {
+    if (!grab || !engine || e?.isPrimary === false) return;
     const b = grab.bodyB!;
     M!.Composite.remove(engine.world, grab);
     grab = null;
@@ -181,7 +182,18 @@ const pills = [
   };
   addEventListener('pointerup', letGo);
   addEventListener('pointercancel', letGo);
-  layer.addEventListener('click', e => { if (moved > 5 && e.detail) e.preventDefault(); });
+  layer.addEventListener('click', e => { if (moved > 8 && e.detail) e.preventDefault(); });
+  // Fingers also scroll. The first move decides: a quick swipe scrolls if the page can still go that way,
+  // anything else (sideways, up at the end of the page, press first) takes the pill.
+  layer.addEventListener('touchmove', e => {
+    if (!grab) return;
+    const dx = e.touches[0].clientX - downX, dy = e.touches[0].clientY - downY;
+    if (!held && performance.now() - downT < 150 && Math.abs(dy) > Math.abs(dx) && (dy > 0 ? scrollY > 0 : !atEnd())) return letGo();
+    held = true;
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  // no link menu while a finger holds a pill
+  layer.addEventListener('contextmenu', e => { if (grab && (e as PointerEvent).pointerType === 'touch') e.preventDefault(); });
 
   // Hitting the end of the page at speed makes the resting pills hop, like the page itself bouncing back.
   // speed: pixels scrolled per 1/60s; a normal scroll arrives too slowly to move them.
@@ -190,7 +202,7 @@ const pills = [
     const now = performance.now();
     if (!engine || still.matches || speed < 15 || now - jolted < 400) return;
     jolted = now;
-    const up = Math.min(1.5 + speed * .025, 5.5);
+    const up = Math.min(1.5 + speed * .025, 5.5) * (finger > 1 ? 1.35 : 1); // small screen: a small hop goes unseen
     stir();
     for (const { b } of pills) {
       if (b.speed > 3) continue; // still falling, or being thrown
@@ -199,7 +211,9 @@ const pills = [
     }
     wake();
   }
-  const atEnd = () => scrollY + innerHeight >= root.scrollHeight - 2;
+  const NEAR = 40; // counts as the end: on phones the height changes with the browser's bars
+  const atEnd = () => scrollY + innerHeight >= root.scrollHeight - NEAR;
+  const finger = matchMedia('(pointer: coarse)').matches ? 2 : 1; // fingers scroll slower than wheels
 
   // arriving at the end
   let lastY = scrollY, lastT = 0, speed = 0, ended = atEnd();
@@ -207,7 +221,7 @@ const pills = [
     const now = performance.now(), dt = now - lastT;
     const v = dt < 100 ? (scrollY - lastY) / Math.max(dt, 8) * 1000 / 60 : 0; // a jump (End key) has no speed
     const end = atEnd();
-    if (end && !ended) jolt(Math.max(v, speed)); // the last step is cut short by the end, so the one before counts too
+    if (end && !ended) jolt(Math.max(v, speed) * finger); // the last step is cut short by the end, so the one before counts too
     lastY = scrollY; lastT = now; speed = v; ended = end;
   }, { passive: true });
 
@@ -224,6 +238,20 @@ const pills = [
     if (high > low * 2 + 15 && atEnd()) jolt(high * (wheels - 1) / (now - wheelStart) * 1000 / 60);
     low = high = d;
   }, { passive: true });
+
+  // same with a finger: pull past the end and let go, the pills hop as the page springs back
+  let touchY = 0, touchT = 0, flick = 0, pull = 0;
+  addEventListener('touchstart', e => { touchY = e.touches[0].clientY; touchT = performance.now(); flick = pull = 0; }, { passive: true });
+  addEventListener('touchmove', e => {
+    const now = performance.now(), d = touchY - e.touches[0].clientY;
+    flick = (flick + d / Math.max(now - touchT, 4) * 1000 / 60) / 2;
+    pull = atEnd() && !grab ? Math.max(0, pull + d) : 0;
+    touchY = e.touches[0].clientY; touchT = now;
+  }, { passive: true });
+  addEventListener('touchend', () => {
+    if (pull) jolt(Math.max(performance.now() - touchT < 120 ? flick * finger : 0, (pull - NEAR) / 2));
+    pull = 0;
+  });
 
   // First time (theme switched on, or just arrived on the site): fall down the whole page.
   // On the next pages the pills wait until the end of the page is on screen.
@@ -258,7 +286,9 @@ const pills = [
     display: none;
     position: relative;
     margin-top: var(--space-2xl);
+    -webkit-user-select: none;
     user-select: none;
+    -webkit-touch-callout: none; /* iPhone: a long press holds the pill instead of previewing the link */
   }
   :global(html[data-theme="pile"]) .pile { display: block; }
   /* a pill thrown at the edge must not make the page scroll sideways (clipping .pile-layer would block clicks on pills) */
@@ -310,7 +340,8 @@ const pills = [
     will-change: transform;
   }
   .pill:active { cursor: grabbing; }
-  .pill:hover { text-decoration: none; border-color: var(--color-accent); }
+  .pill:hover { text-decoration: none; }
+  @media (hover: hover) { .pill:hover { border-color: var(--color-accent); } }
   .pill::before {
     content: '';
     width: 7px;

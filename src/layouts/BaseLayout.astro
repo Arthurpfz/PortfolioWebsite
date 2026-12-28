@@ -64,6 +64,8 @@ const jsonLd = article
     <meta charset="UTF-8" />
     <script is:inline>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {/* keeps Safari's Adaptive Dark Mode from repainting the themes */}
+    <meta name="color-scheme" content="light dark" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content={article ? 'article' : 'website'} />

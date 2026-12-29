@@ -11,7 +11,7 @@ export async function GET(context: APIContext) {
   const isBook = (a: (typeof articles)[number]) => a.data.categories?.[0] === 'Book Summary';
   const feed = (await getCollection('feed'))
     .filter(f => !f.data.link)
-    .sort((a, b) => (b.data.updated ?? b.data.date).getTime() - (a.data.updated ?? a.data.date).getTime());
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
   const body = `# Arthur Pfalzgraf
 

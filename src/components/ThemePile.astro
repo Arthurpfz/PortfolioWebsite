@@ -240,13 +240,14 @@ const pills = [
   }, { passive: true });
 
   // same with a finger: pull past the end and let go, the pills hop as the page springs back
-  let touchY = 0, touchT = 0, flick = 0, pull = 0;
-  addEventListener('touchstart', e => { touchY = e.touches[0].clientY; touchT = performance.now(); flick = pull = 0; }, { passive: true });
+  let touchY = 0, touchT = 0, pageY = 0, flick = 0, pull = 0;
+  const page = () => Math.min(scrollY, root.scrollHeight - innerHeight); // iPhones report the overshoot too
+  addEventListener('touchstart', e => { touchY = e.touches[0].clientY; touchT = performance.now(); pageY = page(); flick = pull = 0; }, { passive: true });
   addEventListener('touchmove', e => {
-    const now = performance.now(), d = touchY - e.touches[0].clientY;
-    flick = (flick + d / Math.max(now - touchT, 4) * 1000 / 60) / 2;
-    pull = atEnd() && !grab ? Math.max(0, pull + d) : 0;
-    touchY = e.touches[0].clientY; touchT = now;
+    const now = performance.now(), d = touchY - e.touches[0].clientY, y = page();
+    flick = (flick + d / Math.max(now - touchT, 8) * 1000 / 60) / 2;
+    pull = atEnd() && !grab ? Math.max(0, pull + d - (y - pageY)) : 0; // only what the page didn't follow
+    touchY = e.touches[0].clientY; touchT = now; pageY = y;
   }, { passive: true });
   addEventListener('touchend', () => {
     if (pull) jolt(Math.max(performance.now() - touchT < 120 ? flick * finger : 0, (pull - NEAR) / 2));

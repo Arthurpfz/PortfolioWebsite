@@ -38,6 +38,13 @@ export const builds: Build[] = [
     links: [{ label: 'Article', href: '/archive/my-morning-podcast/' }],
   },
   {
+    name: 'Phone Coding',
+    tagline: 'Claude Code and Codex, always on, on my own server. I start something on my phone and finish it on my laptop, with the same notes and rules in both.',
+    stack: 'Claude Code · Codex · Syncthing · GitHub · Telegram',
+    status: 'in use',
+    links: [{ label: 'Article', href: '/archive/coding-from-my-phone/' }],
+  },
+  {
     name: 'Voice Notes',
     tagline: 'Send a voice memo on Telegram. It gets transcribed, sorted into idea, todo or other, and saved to my vault, with an undo button. One n8n workflow.',
     stack: 'n8n · Groq Whisper · Claude · Telegram',
